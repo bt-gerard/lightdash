@@ -1,5 +1,15 @@
 # Fork image build — see FORK.md. Bump _LOD_SUFFIX on each release.
 steps:
+  # Docker Hub rate-limits Cloud Build's shared IPs (429 on base image pulls).
+  # Pull the Docker Hub bases through Google's mirror instead; pinned digests
+  # stay, so the content is the same. Rewrites the build copy only.
+  - name: 'gcr.io/cloud-builders/docker'
+    entrypoint: 'sed'
+    args:
+      - '-i'
+      - '-E'
+      - 's#^FROM (duckdb/)#FROM mirror.gcr.io/\1#; s#^FROM (node|python):#FROM mirror.gcr.io/library/\1:#'
+      - dockerfile
   - name: 'gcr.io/cloud-builders/docker'
     env:
       - 'DOCKER_BUILDKIT=1'
