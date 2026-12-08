@@ -206,6 +206,18 @@ The upload filter is `.gcloudignore` (fork-owned): it includes `.gitignore`
 but re-includes the tracked `AGENTS.md` files — without them the backend
 postbuild fails on the `SKILLS.md` symlinks.
 
+**Docker Hub bases.** Docker Hub rate-limits Cloud Build's shared IPs (429),
+and `mirror.gcr.io` passes cache misses through to it. So the first build
+step points the Dockerfile's Docker Hub images (`dockerfile` frontend,
+`duckdb`, `node`, `python`) at copies in `${_AR}`. When a sync changes one
+of those tags or digests, copy the new one from your machine first:
+
+```bash
+docker buildx imagetools create \
+  --tag us-central1-docker.pkg.dev/playvalve-main/lightdash/<name>:<tag> \
+  docker.io/<image>:<tag>[@<digest>]
+```
+
 Confirm the image exists:
 
 ```bash
